@@ -1,4 +1,5 @@
 import os
+from unittest.mock import MagicMock
 
 os.environ.setdefault("API_KEY", "test-secret-key")
 
@@ -7,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from pers.config import Settings
 from pers.main import create_app
+from pers.services.detector import DetectorService
 
 
 @pytest.fixture
@@ -15,8 +17,17 @@ def settings() -> Settings:
 
 
 @pytest.fixture
-def client(settings: Settings) -> TestClient:
-    return TestClient(create_app(settings))
+def mock_detector(settings: Settings) -> DetectorService:
+    model = MagicMock()
+    model.predict.return_value = []
+    detector = DetectorService(settings, model=model)
+    detector._loaded = True
+    return detector
+
+
+@pytest.fixture
+def client(settings: Settings, mock_detector: DetectorService) -> TestClient:
+    return TestClient(create_app(settings, detector=mock_detector))
 
 
 @pytest.fixture
