@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 
 from pers.auth import APIKeyMiddleware
 from pers.config import Settings, get_settings
-from pers.routes import health, models
+from pers.routes import chat, health, models
 from pers.services.detector import DetectorService
 
 
@@ -50,11 +50,8 @@ def create_app(
 
     app.include_router(health.router)
     app.include_router(models.router)
+    app.include_router(chat.router)
     return app
 
 
 app = create_app()
-
-
-def get_detector(request: Request) -> DetectorService:
-    return request.app.state.detector

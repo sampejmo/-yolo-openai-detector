@@ -75,6 +75,15 @@ detections = json.loads(response.choices[0].message.content)
 print(detections)
 ```
 
+Or with curl:
+
+```bash
+curl -X POST http://localhost:8000/v1/chat/completions \
+  -H "Authorization: Bearer your-key" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"yolo-detect-nano","messages":[{"role":"user","content":[{"type":"image_url","image_url":{"url":"data:image/jpeg;base64,..."}}]}]}'
+```
+
 ## Development
 
 ```bash
