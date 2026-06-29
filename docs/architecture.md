@@ -50,8 +50,8 @@ Client (OpenAI SDK)
 
 ## Deployment
 
-- **Development:** WSL2 Ubuntu, `uvicorn` with reload.
-- **Production (optional):** Docker Compose, single CPU container.
+- **Development:** WSL2 Ubuntu, `uvicorn` directly or editable install.
+- **Docker:** `docker compose up --build` — single CPU container, PyTorch CPU wheel, YOLO weights cached in a named volume.
 
 ## Explicit exclusions
 

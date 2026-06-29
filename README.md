@@ -128,6 +128,32 @@ curl -X POST http://localhost:8000/v1/chat/completions \
   -d '{"model":"yolo-detect-nano","messages":[{"role":"user","content":[{"type":"image_url","image_url":{"url":"data:image/jpeg;base64,..."}}]}]}'
 ```
 
+## Docker (CPU)
+
+Requires [Docker](https://docs.docker.com/get-docker/) and Docker Compose.
+
+```bash
+cp .env.example .env
+# Edit .env — set API_KEY
+
+docker compose up --build
+```
+
+The first start downloads YOLO weights into a named volume (`ultralytics-cache`). Startup may take 1–2 minutes while the model loads on CPU.
+
+Verify:
+
+```bash
+curl http://localhost:8000/health
+curl -H "Authorization: Bearer your-key" http://localhost:8000/v1/models
+```
+
+Stop:
+
+```bash
+docker compose down
+```
+
 ## Development
 
 ```bash
@@ -149,6 +175,8 @@ src/pers/
 tests/             pytest suite
 examples/          Example client script
 docs/              Architecture + API compatibility
+Dockerfile         CPU container image
+docker-compose.yml One-command deployment
 ```
 
 ## Documentation
