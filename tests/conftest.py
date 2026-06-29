@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from pers.config import Settings
 from pers.main import create_app
 from pers.services.detector import DetectorService
+from tests.fakes import FakeResult
 
 
 @pytest.fixture
@@ -19,7 +20,7 @@ def settings() -> Settings:
 @pytest.fixture
 def mock_detector(settings: Settings) -> DetectorService:
     model = MagicMock()
-    model.predict.return_value = []
+    model.predict.return_value = [FakeResult()]
     detector = DetectorService(settings, model=model)
     detector._loaded = True
     return detector

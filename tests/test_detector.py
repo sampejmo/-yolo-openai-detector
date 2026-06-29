@@ -6,16 +6,10 @@ from PIL import Image
 
 from pers.config import Settings
 from pers.services.detector import DetectorService
+from tests.fakes import FakeBox, FakeResult
 
 
-class FakeBox:
-    def __init__(self, class_id: int, confidence: float, xyxy: list[float]) -> None:
-        self.cls = SimpleNamespace(item=lambda: class_id)
-        self.conf = SimpleNamespace(item=lambda: confidence)
-        self.xyxy = [SimpleNamespace(tolist=lambda: xyxy)]
-
-
-class FakeResult:
+class FakeMultiResult(FakeResult):
     def __init__(self) -> None:
         self.names = {0: "person", 1: "bicycle"}
         self.boxes = [
@@ -32,7 +26,7 @@ def settings() -> Settings:
 @pytest.fixture
 def mock_model() -> MagicMock:
     model = MagicMock()
-    model.predict.return_value = [FakeResult()]
+    model.predict.return_value = [FakeMultiResult()]
     return model
 
 
