@@ -23,7 +23,7 @@ Send a single base64-encoded image via `POST /v1/chat/completions` and receive b
 ## Quick start
 
 ```bash
-cd pers
+cd yolo-openai-detector
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
@@ -31,8 +31,14 @@ pip install -e ".[dev]"
 cp .env.example .env
 # Edit .env — set API_KEY
 
-# Start server (available after WO-1)
 uvicorn pers.main:app --host 0.0.0.0 --port 8000
+```
+
+Verify:
+
+```bash
+curl http://localhost:8000/health
+curl -H "Authorization: Bearer your-key" http://localhost:8000/v1/models
 ```
 
 ## Configuration
