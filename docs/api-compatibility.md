@@ -69,13 +69,31 @@
 
 ## Error responses
 
-| Status | Condition | Shape |
+| Status | Condition | `error.code` |
 |---|---|---|
-| 401 | Missing/wrong API key | OpenAI `invalid_api_key` error |
-| 400 | No image, multiple images, stream=true | OpenAI `invalid_request_error` |
-| 400 | Invalid base64 or unsupported format | OpenAI `invalid_request_error` |
-| 413 | Image exceeds `MAX_IMAGE_BYTES` | OpenAI `invalid_request_error` |
+| 401 | Missing bearer token | `missing_api_key` |
+| 401 | Wrong API key | `invalid_api_key` |
+| 400 | `stream: true` | `stream_not_supported` |
+| 400 | Unknown model | `model_not_found` |
+| 400 | No image in messages | `missing_image` |
+| 400 | Multiple images | `too_many_images` |
+| 400 | Invalid base64 or format | `invalid_image` |
+| 413 | Image exceeds `MAX_IMAGE_BYTES` | `invalid_image` |
+| 404 | Unknown model ID on `GET /v1/models/{id}` | `model_not_found` |
 | 422 | Malformed JSON body | FastAPI validation error |
+
+All error bodies follow the OpenAI shape:
+
+```json
+{
+  "error": {
+    "message": "Human-readable description.",
+    "type": "invalid_request_error",
+    "param": null,
+    "code": "error_code"
+  }
+}
+```
 
 ## Client configuration
 

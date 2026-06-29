@@ -23,18 +23,22 @@ Send a single base64-encoded image via `POST /v1/chat/completions` and receive b
 ## Quick start
 
 ```bash
-cd yolo-openai-detector
+git clone https://github.com/sampejmo/-yolo-openai-detector.git
+cd -yolo-openai-detector
+
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 
 cp .env.example .env
-# Edit .env — set API_KEY
+# Edit .env — set API_KEY to a secure random string
 
 uvicorn pers.main:app --host 0.0.0.0 --port 8000
 ```
 
-Verify:
+On first start the server downloads `yolov8n.pt` (~6 MB) and loads it on CPU. This may take 1–2 minutes.
+
+### Verify the server
 
 ```bash
 curl http://localhost:8000/health
@@ -43,17 +47,40 @@ curl -H "Authorization: Bearer your-key" http://localhost:8000/v1/models
 
 ## Configuration
 
-See `.env.example` for all variables. Required:
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `API_KEY` | Yes | — | Bearer token clients must send |
+| `MODEL_ID` | No | `yolo-detect-nano` | Model ID exposed via `/v1/models` |
+| `YOLO_WEIGHTS` | No | `yolov8n.pt` | Ultralytics weights (auto-downloaded) |
+| `CONFIDENCE_THRESHOLD` | No | `0.25` | Minimum detection confidence |
+| `IOU_THRESHOLD` | No | `0.45` | NMS IoU threshold |
+| `HOST` | No | `0.0.0.0` | Bind address |
+| `PORT` | No | `8000` | Bind port |
+| `MAX_IMAGE_BYTES` | No | `10485760` | Max decoded image size (10 MB) |
 
-| Variable | Description |
-|---|---|
-| `API_KEY` | Bearer token clients must send |
+Copy `.env.example` to `.env` and edit before starting the server.
 
-## API usage
+## Example client
+
+```bash
+export API_KEY=your-key
+python examples/detect_client.py path/to/photo.jpg
+```
+
+With custom base URL:
+
+```bash
+API_KEY=your-key BASE_URL=http://localhost:8000/v1 python examples/detect_client.py photo.jpg
+```
+
+## API usage (OpenAI SDK)
+
+Install the OpenAI SDK separately: `pip install openai`
 
 ```python
 from openai import OpenAI
-import base64, json
+import base64
+import json
 
 client = OpenAI(api_key="your-key", base_url="http://localhost:8000/v1")
 
@@ -75,7 +102,24 @@ detections = json.loads(response.choices[0].message.content)
 print(detections)
 ```
 
-Or with curl:
+### Example response (inside `assistant.content`)
+
+```json
+{
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "person",
+      "confidence": 0.91,
+      "bbox": [120.5, 80.2, 340.1, 520.8]
+    }
+  ],
+  "image_size": {"width": 640, "height": 480},
+  "inference_ms": 142
+}
+```
+
+### curl
 
 ```bash
 curl -X POST http://localhost:8000/v1/chat/completions \
@@ -92,11 +136,34 @@ pytest -v
 ruff check src tests
 ```
 
+## Project layout
+
+```
+src/pers/
+  main.py          FastAPI app
+  auth.py          Bearer middleware
+  config.py        Environment settings
+  routes/          HTTP endpoints
+  services/        Image decode + YOLO detector
+  schemas/         Pydantic models
+tests/             pytest suite
+examples/          Example client script
+docs/              Architecture + API compatibility
+```
+
 ## Documentation
 
 - [Architecture](docs/architecture.md)
 - [API compatibility matrix](docs/api-compatibility.md)
 - [AGENTS.md](AGENTS.md) — project constitution for coding agents
+
+## Limitations (v1)
+
+- Single base64 image per request (no URL images, no video)
+- Detection only (no tracking, no segmentation)
+- CPU only (no GPU)
+- No streaming (`stream: true` rejected)
+- Fixed single API key
 
 ## License
 
